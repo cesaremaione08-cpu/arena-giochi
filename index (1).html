@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arena dei Giochi</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e4572e">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* >>> INCOLLA QUI la configurazione di Firebase (vedi LEGGIMI.md). Lascia null per usare solo il telefono. <<< */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDjYGWBlS1OnltDgnXPlREtGI-hTm1DEkE",
+  authDomain: "arena-dei-giochi.firebaseapp.com",
+  projectId: "arena-dei-giochi",
+  storageBucket: "arena-dei-giochi.firebasestorage.app",
+  messagingSenderId: "964334642357",
+  appId: "1:964334642357:web:4c2d04e635173e419f8afc",
+  measurementId: "G-346CWSQSVR"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d1b20;--mut:#6d6a72;--line:#e3ddd0;--ac:#e4572e;--glass:rgba(255,253,248,.88);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14131a;--card:#201f29;--ink:#f3f1f7;--mut:#9b98a6;--line:#34323f;--glass:rgba(32,31,41,.88)}}
+:root[data-theme="dark"]{--bg:#14131a;--card:#201f29;--ink:#f3f1f7;--mut:#9b98a6;--line:#34323f;--glass:rgba(32,31,41,.88)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,.pod b,.tab{font-family:Fredoka,Inter,sans-serif}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
+.tab{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:99px;font-size:15px;cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.hero{margin:4px 14px 0;border-radius:24px;padding:22px 18px;background:linear-gradient(135deg,var(--ac),#2b2d42) center/cover;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.1))}
+.hero>*{position:relative}
+.hero input.t{background:none;border:0;border-bottom:2px dashed rgba(255,255,255,.5);color:#fff;font:700 28px Fredoka,sans-serif;width:100%;padding:2px 0}
+.hero input.g{background:none;border:0;color:#fff;font:500 16px Fredoka,sans-serif;width:100%;opacity:.9;margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:12px;padding:8px 13px;font:600 13px Inter,sans-serif;cursor:pointer;background:var(--glass);color:var(--ink)}
+.btn.p{background:var(--ac);color:#fff}.btn.d{color:#c0272d}
+.hero .g{font:500 17px Fredoka,sans-serif;opacity:.95}
+.gear{border:0;background:var(--glass);border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer}
+.set{margin-top:14px;background:var(--glass);color:var(--ink);border-radius:16px;padding:12px;display:grid;gap:10px}
+.set label{font-size:12px;color:var(--mut);display:grid;gap:4px}
+.set input.f{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--card);color:var(--ink);font:inherit}
+.set .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wrap{padding:14px;max-width:760px;margin:0 auto}
+.podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;align-items:end;margin:6px 0 18px}
+.pod{border-radius:18px 18px 8px 8px;padding:12px 6px;text-align:center;background:var(--card);border:2px solid var(--line)}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;vertical-align:middle}
+.av.ph{background:var(--ac);color:#fff;font:700 15px Fredoka,sans-serif}
+.pod .av{width:42px;height:42px}
+.pod.hb{color:#fff;background-size:cover;background-position:center}
+.pod.hb .pt,.pod.hb small{color:#eee}.pod.hb .pc{color:#fff}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f08a24;color:#fff;border-radius:14px;padding:10px}
+.pbar span{flex:1 1 100%;font:700 14px Fredoka,sans-serif}
+.pbar button{flex:1;border:0;border-radius:10px;padding:10px 6px;background:rgba(255,255,255,.95);color:#8a4200;font:700 14px Fredoka,sans-serif;cursor:pointer}
+.ban{height:70px;border-radius:12px;background-size:cover;background-position:center}
+.pod.p1{height:215px;background:linear-gradient(var(--ac),transparent 160%),var(--card);border-color:var(--ac)}
+.pod.p2{height:175px}.pod.p3{height:150px}
+.pod .m{font-size:26px}.pod b{display:block;font-size:16px;word-break:break-word}
+.pod .pt{color:var(--mut);font-size:13px}.pod .pc{font:700 20px Fredoka;color:var(--ac);margin-top:4px}
+.pod small{display:block;color:var(--mut);font-size:11px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:left;padding:8px 4px}
+td{padding:5px 4px;border-top:1px solid var(--line)}
+td input{width:100%;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink);padding:6px;font:inherit}
+td input:focus,.hero input:focus{outline:2px solid var(--ac);border-color:transparent}
+td input[type=number]{width:62px;text-align:center}
+.rk{font:700 16px Fredoka;width:30px;text-align:center}
+.x{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+.add{margin-top:12px;width:100%;padding:12px;border-radius:14px;border:2px dashed var(--ac);background:none;color:var(--ac);font:700 15px Fredoka;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:24px 0}
+.col{width:36px;height:34px;border:0;border-radius:10px;padding:0;background:none;cursor:pointer}
+</style></head><body>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+<script>
+const KEY="arena-giochi-v1";
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const newPage=(n)=>({id:uid(),ord:Date.now()+n,title:"Serata "+n,game:"Nome del gioco",img:"",accent:"#e4572e",players:[]});
+const starter=()=>{const p=newPage(1);p.players=[{id:uid(),name:"Giocatore 1",pts:0,played:0,wins:0},{id:uid(),name:"Giocatore 2",pts:0,played:0,wins:0}];return p};
+let S={cur:0,pages:[]},db=null,col=null,lastJ={},group=null;
+function save(){
+ if(!db){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("Spazio pieno: prova con un’immagine più piccola.")}return}
+ const ids=new Set(S.pages.map(p=>p.id));
+ S.pages.forEach(p=>{const j=JSON.stringify(p);if(lastJ[p.id]!==j){if(j.length>950000){alert("Pagina troppo pesante: usa immagini più piccole.");return}lastJ[p.id]=j;col.doc(p.id).set(JSON.parse(j)).catch(e=>alert("Salvataggio non riuscito: "+e.message))}});
+ Object.keys(lastJ).forEach(id=>{if(!ids.has(id)){delete lastJ[id];col.doc(id).delete()}})
+}
+function startCloud(){
+ col=db.collection("groups").doc(group).collection("pages");
+ let first=true;
+ col.onSnapshot(sn=>{
+  if(sn.metadata.hasPendingWrites&&!first)return;
+  first=false;
+  const cid=S.pages[S.cur]&&S.pages[S.cur].id;
+  const pg=sn.docs.map(d=>d.data()).sort((a,b)=>a.ord-b.ord);
+  lastJ={};pg.forEach(p=>lastJ[p.id]=JSON.stringify(p));
+  if(!pg.length){S.pages=[starter()];S.cur=0;save();render();return}
+  S.pages=pg;const i=pg.findIndex(p=>p.id==cid);S.cur=i>=0?i:0;
+  render()
+ },e=>alert("Errore di connessione: controlla le regole di Firestore e la configurazione.\n"+e.message))
+}
+function askGroup(){
+ document.getElementById("tabs").innerHTML="";
+ document.getElementById("app").innerHTML=`<div class="wrap" style="padding-top:60px;text-align:center"><h1 style="font-family:Fredoka,sans-serif">🏆 Arena dei Giochi</h1><p class="empty">Inserisci il codice del tuo gruppo. Se non esiste ancora, lo creo con quel codice. I tuoi amici useranno lo stesso codice.</p><div class="card set"><input class="f" id="gc" placeholder="es. amici-baia-2026" autocapitalize="off"><button class="btn p" style="padding:12px" onclick="joinGroup()">Entra nel gruppo</button></div></div>`}
+function joinGroup(){const v=document.getElementById("gc").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"-");if(v.length<4){alert("Usa almeno 4 caratteri.");return}localStorage.setItem("arena-group",v);group=v;startCloud()}
+function leave(){if(confirm("Uscire dal gruppo “"+group+"”?")){localStorage.removeItem("arena-group");location.reload()}}
+function boot(){
+ if(FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();group=localStorage.getItem("arena-group");if(group)startCloud();else askGroup()}
+ else{try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}if(!S.pages||!S.pages.length)S={cur:0,pages:[starter()]};render()}
+}
+const P=()=>S.pages[S.cur];
+let open=false,editing=null,delAsk=false;function tog(){open=!open;delAsk=false;render()}
+function edPl(id){editing=id;render();if(id)document.getElementById("ped").scrollIntoView({behavior:"smooth",block:"center"})}
+function place(id,pt,win){const p=P().players.find(x=>x.id==id);p.pts+=pt;p.played+=1;if(win)p.wins+=1;save();render()}
+function clr(id,k){delete P().players.find(x=>x.id==id)[k];save();render()}
+function ppic(inp,id,k,m){const f=inp.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  P().players.find(x=>x.id==id)[k]=c.toDataURL("image/jpeg",.72);URL.revokeObjectURL(u);save();render()};im.src=u}
+const num=v=>Math.max(0,parseInt(v)||0);
+const pct=p=>p.played>0?Math.min(100,Math.round(p.wins/p.played*100)):0;
+const av=p=>p.img?`<img class="av" src="${p.img}" alt="">`:`<span class="av ph">${esc((p.name||"?")[0]).toUpperCase()}</span>`;
+const avg=p=>p.played>0?p.pts/p.played:0;
+function sorted(){return [...P().players].sort((a,b)=>avg(b)-avg(a)||b.pts-a.pts||a.name.localeCompare(b.name))}
+function render(){
+ const pg=P();document.documentElement.style.setProperty("--ac",pg.accent);
+ document.getElementById("tabs").innerHTML=S.pages.map((p,i)=>`<button class="tab ${i==S.cur?"on":""}" onclick="go(${i})">${esc(p.title)||"Pagina"}</button>`).join("")+`<button class="tab" onclick="addPage()">+ Pagina</button>`+(db?`<button class="tab" onclick="leave()">👥 ${esc(group)}</button>`:"");
+ const r=sorted(),rp=[...pg.players].sort((a,b)=>pct(b)-pct(a)||b.wins-a.wins||b.pts-a.pts),med=["🥇","🥈","🥉"];
+ const pod2=(i,c)=>r[i]?`<div class="pod ${c}${r[i].ban?" hb":""}" ${r[i].ban?`style="background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url('${r[i].ban}')"`:""}><div class="m">${med[i]}</div>${r[i].img?`<img class="av" src="${r[i].img}" alt="">`:""}<b>${esc(r[i].name)}</b><div class="pc">${avg(r[i]).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})}</div><small>media · ${r[i].pts} punti in ${r[i].played} partite</small></div>`:`<div class="pod ${c}"><div class="m">${med[i]}</div><small>libero</small></div>`;
+ const pod=(i,c)=>rp[i]?`<div class="pod ${c}${rp[i].ban?" hb":""}" ${rp[i].ban?`style="background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url('${rp[i].ban}')"`:""}><div class="m">${med[i]}</div>${rp[i].img?`<img class="av" src="${rp[i].img}" alt="">`:""}<b>${esc(rp[i].name)}</b><div class="pc">${pct(rp[i])}%</div><small>${rp[i].wins} vittorie su ${rp[i].played} partite</small></div>`:`<div class="pod ${c}"><div class="m">${med[i]}</div><small>libero</small></div>`;
+ const rows=r.map((p,i)=>`<tr><td class="rk">${i+1}</td>
+  <td><div style="display:flex;align-items:center;gap:6px">${av(p)}<input style="min-width:${Math.max(8,(p.name||'').length+2)}ch" value="${esc(p.name)}" onchange="upd('${p.id}','name',this.value)"></div></td>
+  <td style="text-align:center;font-weight:600">${avg(p).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+  <td><input type="number" min="0" value="${p.pts}" onchange="upd('${p.id}','pts',this.value)"></td>
+  <td><input type="number" min="0" value="${p.played}" onchange="upd('${p.id}','played',this.value)"></td>
+  <td><input type="number" min="0" value="${p.wins}" onchange="upd('${p.id}','wins',this.value)"></td>
+  <td style="white-space:nowrap"><button class="x" onclick="edPl('${p.id}')" aria-label="Modifica giocatore">✏️</button><button class="x" onclick="del('${p.id}')" aria-label="Elimina">✕</button></td></tr>`).join("");
+ const wrRows=rp.map((p,i)=>`<tr><td class="rk">${i+1}</td><td><div style="display:flex;align-items:center;gap:6px">${av(p)}<span>${esc(p.name)}</span></div></td><td style="text-align:center;font-weight:600">${pct(p)}%</td><td style="text-align:center">${p.wins}</td><td style="text-align:center">${p.played}</td></tr>`).join("");
+ const ep=editing&&pg.players.find(x=>x.id==editing);
+ const editor=ep?`<div class="card set" id="ped" style="margin-bottom:12px;padding:12px">
+  <b style="font-family:Fredoka,sans-serif">Modifica giocatore</b>
+  <label>Nome<input class="f" value="${esc(ep.name)}" onchange="upd('${ep.id}','name',this.value)"></label>
+  <div class="row">${av(ep)}<label class="btn p" style="color:#fff">📷 Foto<input type="file" accept="image/*" hidden onchange="ppic(this,'${ep.id}','img',160)"></label>${ep.img?`<button class="btn" style="background:var(--bg)" onclick="clr('${ep.id}','img')">Togli foto</button>`:""}</div>
+  <div class="row"><label class="btn p" style="color:#fff">🏞 Banner<input type="file" accept="image/*" hidden onchange="ppic(this,'${ep.id}','ban',520)"></label>${ep.ban?`<button class="btn" style="background:var(--bg)" onclick="clr('${ep.id}','ban')">Togli banner</button>`:""}</div>
+  ${ep.ban?`<div class="ban" style="background-image:url('${ep.ban}')"></div>`:""}
+  <div class="pbar"><span>Assegna risultato della partita</span><button onclick="place('${ep.id}',25,1)">1° · 25</button><button onclick="place('${ep.id}',18,0)">2° · 18</button><button onclick="place('${ep.id}',15,0)">3° · 15</button><button onclick="place('${ep.id}',12,0)">4° · 12</button></div>
+  <div class="row"><button class="btn" style="background:var(--bg)" onclick="edPl(null)">Chiudi</button></div></div>`:"";
+ document.getElementById("app").innerHTML=`
+ <div class="hero" style="${pg.img?`background-image:linear-gradient(0deg,rgba(0,0,0,.2),rgba(0,0,0,.2)),url('${pg.img}')`:""}">
+  <h1 style="margin:0;font-size:28px">${esc(pg.title)}</h1>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="g">${esc(pg.game)}</span><button class="gear" onclick="tog()" aria-label="Impostazioni">⚙️</button></div>
+  ${open?`<div class="set">
+   <label>Titolo pagina<input class="f" value="${esc(pg.title)}" onchange="setp('title',this.value)"></label>
+   <label>Nome del gioco<input class="f" value="${esc(pg.game)}" onchange="setp('game',this.value)"></label>
+   <div class="row">
+    <label class="btn p" style="color:#fff">🖼 Immagine<input type="file" accept="image/*" hidden onchange="pic(this)"></label>
+    ${pg.img?`<button class="btn" style="background:var(--card)" onclick="setp('img','')">Rimuovi immagine</button>`:""}
+    <label class="row" style="flex-direction:row;color:var(--ink);font-size:13px">🎨 Colore <input class="col" type="color" value="${pg.accent}" onchange="setp('accent',this.value)"></label>
+   </div>
+   <div class="row">${delAsk?`<span style="font-size:13px;color:var(--ink)">Eliminare tutta la classifica?</span><button class="btn d" style="background:var(--card)" onclick="delPage()">Sì, elimina</button><button class="btn" style="background:var(--card)" onclick="delAsk=false;render()">Annulla</button>`:`<button class="btn d" style="background:var(--card)" onclick="delAsk=true;render()">🗑 Elimina gioco</button>`}<button class="btn" style="background:var(--card)" onclick="tog()">Chiudi</button></div>
+  </div>`:""}
+ </div>
+ <div class="wrap">
+  <h2 style="margin:6px 0 10px">Podio win rate</h2>
+  <div class="podium">${pod(1,"p2")}${pod(0,"p1")}${pod(2,"p3")}</div>
+  <h2 style="margin:6px 0 10px">Classifica Win Rate</h2>
+  <div class="card" style="margin-bottom:18px"><table style="min-width:340px"><thead><tr><th></th><th>Giocatore</th><th style="text-align:center">Win rate</th><th style="text-align:center">Vittorie</th><th style="text-align:center">Partite</th></tr></thead><tbody>${wrRows}</tbody></table></div>
+  <h2 style="margin:6px 0 10px">Podio classifica</h2>
+  <div class="podium">${pod2(1,"p2")}${pod2(0,"p1")}${pod2(2,"p3")}</div>
+  <h2 style="margin:0 0 10px">Classifica Formula Uno</h2>
+  ${editor}
+  <div class="card"><table><thead><tr><th></th><th>Giocatore</th><th>Media</th><th>Punti</th><th>Partite</th><th>Vittorie</th><th></th></tr></thead><tbody>${rows}</tbody></table>${r.length?"":'<div class="empty">Nessun giocatore: aggiungine uno!</div>'}</div>
+  <button class="add" onclick="addPl()">+ Aggiungi giocatore</button>
+ </div>`;
+}
+function go(i){S.cur=i;open=false;editing=null;save();render()}
+function addPage(){S.pages.push(newPage(S.pages.length+1));S.cur=S.pages.length-1;save();render()}
+function delPage(){delAsk=false;S.pages.splice(S.cur,1);if(!S.pages.length)S.pages.push(newPage(1));S.cur=0;open=false;editing=null;save();render()}
+function setp(k,v){P()[k]=v;save();render()}
+function addPl(){const n=P().players.length+1;P().players.push({id:uid(),name:"Giocatore "+n,pts:0,played:0,wins:0});save();render()}
+function del(id){if(editing==id)editing=null;P().players=P().players.filter(p=>p.id!=id);save();render()}
+function upd(id,k,v){const p=P().players.find(x=>x.id==id);p[k]=k=="name"?v:num(v);save();render()}
+function pic(inp){const f=inp.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  P().img=c.toDataURL("image/jpeg",.72);URL.revokeObjectURL(u);save();render()};im.src=u}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+boot();
+</script></body></html>
